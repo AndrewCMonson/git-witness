@@ -1,0 +1,52 @@
+version: 2
+
+project_name: git-witness
+
+builds:
+  - id: git-witness
+    main: ./cmd/git-witness
+    binary: git-witness
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+
+archives:
+  - id: default
+    format: tar.gz
+    format_overrides:
+      - goos: windows
+        format: zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+brews:
+  - name: git-witness
+    repository:
+      owner: andrewmonson
+      name: homebrew-tap
+    homepage: "https://github.com/andrewmonson/git-witness"
+    description: "Tamper-evident evidence trails for AI agent commits"
+    license: "MIT"
+    install: |
+      bin.install "git-witness"
