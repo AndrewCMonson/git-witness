@@ -1,8 +1,8 @@
 site_name: git-witness
 site_description: Tamper-evident evidence trails for AI agent commits
-site_url: https://andrewmonson.github.io/git-witness/
-repo_url: https://github.com/andrewmonson/git-witness
-repo_name: andrewmonson/git-witness
+site_url: https://andrewcmonson.github.io/git-witness/
+repo_url: https://github.com/AndrewCMonson/git-witness
+repo_name: AndrewCMonson/git-witness
 
 theme:
   name: material
