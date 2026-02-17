@@ -33,6 +33,8 @@ Event types: reasoning, tool_call, decision, edit, test, error, checkpoint`,
 	cmd.Flags().String("rationale", "", "Rationale for decision")
 	cmd.Flags().Int("lines-changed", 0, "Lines changed (for edit events)")
 	cmd.Flags().Int64("duration", 0, "Duration in milliseconds")
+	cmd.Flags().Bool("passed", false, "Test passed (for test events)")
+	cmd.Flags().Bool("failed", false, "Test failed (for test events)")
 
 	_ = cmd.MarkFlagRequired("session")
 	_ = cmd.MarkFlagRequired("summary")
@@ -57,6 +59,9 @@ func runEmit(cmd *cobra.Command, args []string) error {
 	linesChanged, _ := cmd.Flags().GetInt("lines-changed")
 	duration, _ := cmd.Flags().GetInt64("duration")
 
+	passed, _ := cmd.Flags().GetBool("passed")
+	failed, _ := cmd.Flags().GetBool("failed")
+
 	event := events.Event{
 		Timestamp:    time.Now().UTC(),
 		Type:         events.Type(eventType),
@@ -68,6 +73,11 @@ func runEmit(cmd *cobra.Command, args []string) error {
 		Rationale:    rationale,
 		LinesChanged: linesChanged,
 		DurationMs:   duration,
+	}
+
+	if passed || failed {
+		v := passed
+		event.Passed = &v
 	}
 
 	if err := protocol.AppendEvent(gitDir, sessionID, event); err != nil {

@@ -167,23 +167,15 @@ func Seal(gitDir, sessionID string) (*events.Manifest, error) {
 		return nil, fmt.Errorf("write session: %w", err)
 	}
 
-	// Collect files touched from Edit events
-	filesMap := make(map[string]bool)
-	for _, evt := range evts {
-		if evt.Type == events.Edit && evt.Target != "" {
-			filesMap[evt.Target] = true
-		}
-	}
-	var files []string
-	for f := range filesMap {
-		files = append(files, f)
-	}
+	// Compute stats
+	stats := ComputeStats(evts, session)
 
 	manifest := &events.Manifest{
 		Session:      *session,
 		EventCount:   len(evts),
 		EventsHash:   hash,
-		FilesTouched: files,
+		Stats:        stats,
+		FilesTouched: stats.FilesTouched,
 	}
 
 	// Write manifest

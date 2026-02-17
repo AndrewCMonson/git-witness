@@ -80,11 +80,16 @@ func printExplanation(m *events.Manifest, verbose bool) {
 	fmt.Printf("Evidence: sha256:%s\n", m.EventsHash[:16])
 	fmt.Println()
 
-	if m.Summary != "" {
-		fmt.Printf("Summary:\n  %s\n\n", m.Summary)
-	}
-
-	if len(m.FilesTouched) > 0 {
+	if m.Stats != nil {
+		fmt.Printf("Lines:    +%d -%d\n", m.Stats.LinesAdded, m.Stats.LinesRemoved)
+		if len(m.Stats.FilesTouched) > 0 {
+			fmt.Println("\nFiles touched:")
+			for _, f := range m.Stats.FilesTouched {
+				fmt.Printf("  %s\n", f)
+			}
+		}
+		fmt.Println()
+	} else if len(m.FilesTouched) > 0 {
 		fmt.Println("Files touched:")
 		for _, f := range m.FilesTouched {
 			fmt.Printf("  %s\n", f)

@@ -41,6 +41,11 @@ Install as a git porcelain extension: git witness <command>`,
 	root.AddCommand(commands.ListCmd())
 	root.AddCommand(commands.VerifyCmd())
 	root.AddCommand(commands.AdapterCmd())
+	root.AddCommand(commands.BlameCmd())
+	root.AddCommand(commands.ReplayCmd())
+	root.AddCommand(commands.StatsCmd())
+	root.AddCommand(commands.LogCmd())
+	root.AddCommand(commands.PushCmd())
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
