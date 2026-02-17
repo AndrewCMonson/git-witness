@@ -1,0 +1,60 @@
+{
+    "$schema": "https://aiw-docs.vercel.app/schemas/aiw-config.schema.json",
+    "impactPatterns": {
+        "build": [
+            "package.json",
+            "package-lock.json",
+            "tsconfig*.json",
+            "*.config.{js,ts,mjs}"
+        ],
+        "env": [
+            ".env.example",
+            "docker-compose*.yml",
+            "Dockerfile*",
+            "infra/**"
+        ],
+        "api": [
+            "*.graphql",
+            "openapi*.{json,yaml}",
+            "**/routes/**",
+            "**/api/**"
+        ],
+        "architecture": [
+            "src/**/index.ts",
+            "src/**/mod.ts",
+            "cmd/**",
+            "apps/**"
+        ]
+    },
+    "projectContextPath": "PROJECT_CONTEXT.md",
+    "skipToken": "[context-skip]",
+    "artifact": {
+        "minContentLines": 50,
+        "requiredSections": [
+            "Summary",
+            "Findings"
+        ],
+        "requiredHeaders": [
+            "Branch",
+            "Generated",
+            "Head SHA",
+            "Depth"
+        ],
+        "economics": {
+            "summaryMaxLines": 150,
+            "receiptMaxLines": 25,
+            "warnOnExceed": true
+        }
+    },
+    "context": {
+        "stalenessThresholdDays": 7
+    },
+    "projectContext": {
+        "enabled": true
+    },
+    "policies": {
+        "remote": null,
+        "syncOnSetup": false
+    },
+    "ide": "both"
+}
