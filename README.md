@@ -2,6 +2,8 @@
 
 Tamper-evident evidence trails for AI agent commits.
 
+> **[Read the docs](https://andrewmonson.github.io/git-witness/)** for full documentation, command reference, and concepts.
+
 ```
 git witness start --provider claude-code --task "add rate limiting"
 # ... agent works, emits events ...

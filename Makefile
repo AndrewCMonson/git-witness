@@ -1,4 +1,4 @@
-.PHONY: build test lint clean install
+.PHONY: build test lint clean install docs docs-serve
 
 VERSION ?= dev
 COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo "none")
@@ -25,3 +25,10 @@ dev: build
 	@echo "Binary at: bin/git-witness"
 	@echo "Run: export PATH=\"$(PWD)/bin:\$$PATH\""
 	@echo "Then: git witness --help"
+
+# Documentation
+docs:
+	mkdocs build --strict
+
+docs-serve:
+	mkdocs serve

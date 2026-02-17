@@ -1,6 +1,8 @@
 # Build output
 bin/
 dist/
+site/
+.venv/
 
 # IDE
 .idea/
@@ -17,3 +19,19 @@ vendor/
 
 # Test
 coverage.out
+
+# AIW
+.aiw/**
+!.aiw/artifacts/
+!.aiw/artifacts/**
+.aiw/cache/
+
+# Cursor IDE
+.cursor/
+
+# Claude Code
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+
+
