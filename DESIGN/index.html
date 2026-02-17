@@ -1,0 +1,1748 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Tamper-evident evidence trails for AI agent commits">
+      
+      
+      
+        <link rel="canonical" href="https://andrewcmonson.github.io/git-witness/DESIGN/">
+      
+      
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.7">
+    
+    
+      
+        <title>git-witness Design Document - git-witness</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.8608ea7d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#git-witness-design-document" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="git-witness" class="md-header__button md-logo" aria-label="git-witness" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            git-witness
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              git-witness Design Document
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/AndrewCMonson/git-witness" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AndrewCMonson/git-witness
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="git-witness" class="md-nav__button md-logo" aria-label="git-witness" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    git-witness
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/AndrewCMonson/git-witness" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AndrewCMonson/git-witness
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Getting Started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting Started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/installation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Installation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Quick Start
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Commands
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Commands
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Overview
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/lifecycle/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Lifecycle
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/query/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Query
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/inspection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Inspection
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/infrastructure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Concepts
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/evidence-protocol/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Evidence Protocol
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/verification/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Verification
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/attribution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Attribution
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../technical-design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#vision" class="md-nav__link">
+    <span class="md-ellipsis">
+      Vision
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#north-star-ux" class="md-nav__link">
+    <span class="md-ellipsis">
+      North Star UX
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      Architecture
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      Data Model
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Storage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#three-views" class="md-nav__link">
+    <span class="md-ellipsis">
+      Three Views
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#event-protocol-v020" class="md-nav__link">
+    <span class="md-ellipsis">
+      Event Protocol v0.2.0
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Event Protocol v0.2.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#event-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      Event Types
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#edit-events-with-hunk-attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      Edit Events with Hunk Attribution
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#session-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      Session Manifest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      Commands
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Commands">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#session-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      Session Lifecycle
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-three-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      The Three Questions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inspection-aggregation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Inspection &amp; Aggregation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integrity-compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      Integrity &amp; Compliance
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      Integration
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#blame-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      Blame Design
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Blame Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-blame-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      How blame works
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#output-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      Output format
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      Flags
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replay-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      Replay Design
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Replay Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-replay-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      How replay works
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flags_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Flags
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stats-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      Stats Design
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Stats Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-stats-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      How stats works
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#git-ai-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      Git AI Compatibility
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Git AI Compatibility">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why" class="md-nav__link">
+    <span class="md-ellipsis">
+      Why
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      Export
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      Import
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verification-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      Verification Levels
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Verification Levels">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#level-1-content-addressed-v010-implemented" class="md-nav__link">
+    <span class="md-ellipsis">
+      Level 1: Content-Addressed (v0.1.0 — implemented)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#level-2-signed-planned" class="md-nav__link">
+    <span class="md-ellipsis">
+      Level 2: Signed (planned)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#push-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      Push Semantics
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Push Semantics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#opt-in-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      Opt-in methods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-opt-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      Why opt-in
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#competitive-positioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      Competitive Positioning
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#implementation-priority" class="md-nav__link">
+    <span class="md-ellipsis">
+      Implementation Priority
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      Change Log
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Change Log">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2026-02-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      2026-02-17
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="git-witness-design-document">git-witness Design Document<a class="headerlink" href="#git-witness-design-document" title="Permanent link">&para;</a></h1>
+<p><strong>Date:</strong> 2026-02-17
+<strong>Status:</strong> Active
+<strong>Version:</strong> 0.2.0 (unified model)</p>
+<hr />
+<h2 id="vision">Vision<a class="headerlink" href="#vision" title="Permanent link">&para;</a></h2>
+<p>git-witness is the unified answer to three questions about AI-generated code:</p>
+<ol>
+<li><strong>"Why did the agent make this decision?"</strong> — Decision provenance with alternatives and rationale</li>
+<li><strong>"What happened during this session?"</strong> — Session replay with timeline and checkpoints</li>
+<li><strong>"Which lines did AI write?"</strong> — Line-level attribution with blame integration</li>
+</ol>
+<p>One tool, one event protocol, three views of the same evidence.</p>
+<hr />
+<h2 id="north-star-ux">North Star UX<a class="headerlink" href="#north-star-ux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Normal git — the code change
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git show abc1234
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a># git-witness — the evidence behind it
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>git witness explain abc1234     # why: decisions, reasoning, alternatives
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>git witness trace ses_xyz       # what: full session timeline
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>git witness blame src/api.ts    # who: line-level agent vs human attribution
+</code></pre></div>
+<p>Agents work in branches and produce normal commits. Humans review via normal diffs and PRs. git-witness adds a tamper-evident "why + evidence + attribution" layer on top — without forking git.</p>
+<hr />
+<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
+<h3 id="data-model">Data Model<a class="headerlink" href="#data-model" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Session (container)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── session.json              # metadata: provider, model, branch, task, timing
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── events.jsonl              # ordered event stream (the evidence)
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│   ├── reasoning events      # agent thought process
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│   ├── tool_call events      # tool invocations + results
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│   ├── decision events       # choices with alternatives + rationale
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>│   ├── edit events           # file modifications with hunk attribution
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>│   ├── test events           # test execution results
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>│   ├── error events          # failures and unexpected conditions
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>│   └── checkpoint events     # significant milestones
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>└── manifest.json             # sealed summary: hashes, stats, files touched
+</code></pre></div>
+<h3 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>.git/
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>├── agent-sessions/           # active sessions (working state, not in object store)
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>│   └── &lt;session-id&gt;/
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>│       ├── session.json
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>│       └── events.jsonl
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>└── refs/
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    └── agent-witnesses/      # sealed sessions (git objects, pushable)
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        └── &lt;session-id&gt;      # ref → blob containing manifest JSON
+</code></pre></div>
+<p>Active sessions are filesystem files (fast append for events). Sealed sessions are git objects (content-addressed, pushable, verifiable).</p>
+<h3 id="three-views">Three Views<a class="headerlink" href="#three-views" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>                    ┌──────────────────────────────────┐
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>                    │         Witness Session           │
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>                    │  (events.jsonl + session.json)    │
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>                    └──────────┬───────────────────────┘
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>                               │
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>              ┌────────────────┼────────────────┐
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>              │                │                │
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>              ▼                ▼                ▼
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>     ┌────────────┐   ┌──────────────┐   ┌─────────────┐
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>     │   TRACE    │   │   EXPLAIN    │   │    BLAME    │
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>     │  &quot;what&quot;    │   │    &quot;why&quot;     │   │   &quot;who&quot;     │
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>     │            │   │              │   │             │
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>     │ Timeline   │   │ Decisions +  │   │ Line-level  │
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>     │ of all     │   │ reasoning +  │   │ attribution │
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>     │ actions    │   │ alternatives │   │ per file    │
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>     └────────────┘   └──────────────┘   └─────────────┘
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>              git witness trace    git witness explain    git witness blame
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>              git witness replay   git witness explain -v git witness stats
+</code></pre></div>
+<hr />
+<h2 id="event-protocol-v020">Event Protocol v0.2.0<a class="headerlink" href="#event-protocol-v020" title="Permanent link">&para;</a></h2>
+<h3 id="event-types">Event Types<a class="headerlink" href="#event-types" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Purpose</th>
+<th>Key Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reasoning</code></td>
+<td>Agent thought process</td>
+<td>summary, detail</td>
+</tr>
+<tr>
+<td><code>tool_call</code></td>
+<td>Tool invocation</td>
+<td>tool, target, summary, detail, duration_ms</td>
+</tr>
+<tr>
+<td><code>decision</code></td>
+<td>Choice between alternatives</td>
+<td>summary, alternatives, rationale</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td>File modification</td>
+<td>target, hunks, lines_changed, summary</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>Test execution</td>
+<td>passed, summary, detail</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Failure or unexpected condition</td>
+<td>summary, detail</td>
+</tr>
+<tr>
+<td><code>checkpoint</code></td>
+<td>Significant milestone</td>
+<td>summary</td>
+</tr>
+</tbody>
+</table>
+<h3 id="edit-events-with-hunk-attribution">Edit Events with Hunk Attribution<a class="headerlink" href="#edit-events-with-hunk-attribution" title="Permanent link">&para;</a></h3>
+<p>Edit events carry hunk-level attribution data, enabling line-level blame:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>{
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  &quot;ts&quot;: &quot;2026-03-10T14:23:05Z&quot;,
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  &quot;type&quot;: &quot;edit&quot;,
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  &quot;target&quot;: &quot;src/api/users.ts&quot;,
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  &quot;summary&quot;: &quot;Added rate limiting middleware&quot;,
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  &quot;lines_changed&quot;: 12,
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  &quot;hunks&quot;: [
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    {&quot;start&quot;: 15, &quot;count&quot;: 12, &quot;type&quot;: &quot;add&quot;},
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    {&quot;start&quot;: 45, &quot;count&quot;: 3, &quot;type&quot;: &quot;modify&quot;}
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  ]
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>}
+</code></pre></div>
+<p>Hunk data is captured via two strategies:</p>
+<ol>
+<li>
+<p><strong>Agent-emitted (precise):</strong> Provider adapters capture the exact diff the agent produced. Claude Code hooks know which lines were edited. This is the preferred path.</p>
+</li>
+<li>
+<p><strong>Diff-inferred (fallback):</strong> At seal/commit time, <code>git diff --cached</code> attributes all hunks in the diff to the active session's agent. Less precise but works without adapter cooperation.</p>
+</li>
+</ol>
+<h3 id="session-manifest">Session Manifest<a class="headerlink" href="#session-manifest" title="Permanent link">&para;</a></h3>
+<p>Generated at seal time. Contains:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">&quot;session&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;provider&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;model&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;branch&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;task&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">&quot;event_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">24</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">&quot;events_hash&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sha256:...&quot;</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">&quot;summary&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="nt">&quot;reasoning_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="nt">&quot;tool_calls&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nt">&quot;decisions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nt">&quot;edits&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="nt">&quot;tests&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="nt">&quot;files_touched&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;src/api/users.ts&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;src/middleware/rateLimit.ts&quot;</span><span class="p">],</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="nt">&quot;lines_added&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">46</span><span class="p">,</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">    </span><span class="nt">&quot;lines_removed&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">    </span><span class="nt">&quot;duration_seconds&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">82</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span><span class="nt">&quot;commits&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;abc1234&quot;</span><span class="p">],</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span><span class="nt">&quot;signature&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<h3 id="session-lifecycle">Session Lifecycle<a class="headerlink" href="#session-lifecycle" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git witness init</code></td>
+<td>Set up repo (session dir, hooks, optional push refspec)</td>
+</tr>
+<tr>
+<td><code>git witness start</code></td>
+<td>Begin a new session</td>
+</tr>
+<tr>
+<td><code>git witness emit</code></td>
+<td>Record an event (used by adapters and scripts)</td>
+</tr>
+<tr>
+<td><code>git witness seal</code></td>
+<td>Finalize session, compute hashes, store in git refs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-three-questions">The Three Questions<a class="headerlink" href="#the-three-questions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Question</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git witness explain &lt;commit&gt;</code></td>
+<td>Why?</td>
+<td>Show decisions, reasoning, alternatives for a commit</td>
+</tr>
+<tr>
+<td><code>git witness trace &lt;session&gt;</code></td>
+<td>What?</td>
+<td>Full event timeline with filtering</td>
+</tr>
+<tr>
+<td><code>git witness replay &lt;session&gt;</code></td>
+<td>What? (narrative)</td>
+<td>Step-by-step playback with timing</td>
+</tr>
+<tr>
+<td><code>git witness blame &lt;file&gt;</code></td>
+<td>Who?</td>
+<td>Line-level agent vs human attribution</td>
+</tr>
+</tbody>
+</table>
+<h3 id="inspection-aggregation">Inspection &amp; Aggregation<a class="headerlink" href="#inspection-aggregation" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git witness list</code></td>
+<td>List sessions (active + sealed)</td>
+</tr>
+<tr>
+<td><code>git witness stats</code></td>
+<td>Attribution summary (lines by agent/human, sessions, models)</td>
+</tr>
+<tr>
+<td><code>git witness log</code></td>
+<td>git log with witness metadata inline</td>
+</tr>
+</tbody>
+</table>
+<h3 id="integrity-compliance">Integrity &amp; Compliance<a class="headerlink" href="#integrity-compliance" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git witness verify &lt;session&gt;</code></td>
+<td>Cryptographic verification (Level 1: hash, Level 2: signature)</td>
+</tr>
+<tr>
+<td><code>git witness audit [--branch]</code></td>
+<td>Compliance report across sessions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="integration">Integration<a class="headerlink" href="#integration" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git witness adapter install &lt;name&gt;</code></td>
+<td>Install provider adapter</td>
+</tr>
+<tr>
+<td><code>git witness adapter list</code></td>
+<td>List available/installed adapters</td>
+</tr>
+<tr>
+<td><code>git witness compat git-ai export</code></td>
+<td>Export attribution in Git AI note format</td>
+</tr>
+<tr>
+<td><code>git witness compat git-ai import</code></td>
+<td>Import Git AI notes into witness sessions</td>
+</tr>
+<tr>
+<td><code>git witness push</code></td>
+<td>Push witness refs to remote</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="blame-design">Blame Design<a class="headerlink" href="#blame-design" title="Permanent link">&para;</a></h2>
+<h3 id="how-blame-works">How blame works<a class="headerlink" href="#how-blame-works" title="Permanent link">&para;</a></h3>
+<p><code>git witness blame &lt;file&gt;</code> cross-references two data sources:</p>
+<ol>
+<li><strong>Standard git blame</strong> — which commit last touched each line</li>
+<li><strong>Witness edit events</strong> — which hunks in those commits were agent-produced</li>
+</ol>
+<p>For each line:
+- If the commit that last touched it has a witness session AND the line falls within an agent-attributed hunk → <strong>agent</strong>
+- Otherwise → <strong>human</strong></p>
+<h3 id="output-format">Output format<a class="headerlink" href="#output-format" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>$ git witness blame src/api/users.ts
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a> 15 │ abc1234 │ agent/claude-opus-4-6 │ const limiter = rateLimit({
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a> 16 │ abc1234 │ agent/claude-opus-4-6 │   windowMs: 15 * 60 * 1000,
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a> 17 │ abc1234 │ agent/claude-opus-4-6 │   max: 100,
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a> 18 │ abc1234 │ agent/claude-opus-4-6 │ });
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a> 19 │ def5678 │ human                 │ // Reduced from 100 to 50
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a> 20 │ def5678 │ human                 │   max: 50,
+</code></pre></div>
+<h3 id="flags">Flags<a class="headerlink" href="#flags" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>git witness blame &lt;file&gt;             # full file
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>git witness blame &lt;file&gt; -L 15,20    # line range
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>git witness blame &lt;file&gt; --json      # machine-readable
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>git witness blame &lt;file&gt; --stats     # summary only (X% agent, Y% human)
+</code></pre></div>
+<hr />
+<h2 id="replay-design">Replay Design<a class="headerlink" href="#replay-design" title="Permanent link">&para;</a></h2>
+<h3 id="how-replay-works">How replay works<a class="headerlink" href="#how-replay-works" title="Permanent link">&para;</a></h3>
+<p><code>git witness replay &lt;session&gt;</code> reads the event stream and presents it as a narrative with relative timing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$ git witness replay ses_2026-03-10
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Session: ses_2026-03-10 (claude-code / claude-opus-4-6)
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Task: &quot;add rate limiting to /api/users&quot;
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Duration: 1m 22s | Events: 24 | Files: 2 | Lines: +46 -3
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>[+0:00] Started session
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>[+0:03] Read src/api/users.ts (247 lines)
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>[+0:05] Read src/middleware/auth.ts (89 lines)
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>[+0:08] Searched for &quot;rate limit&quot; across codebase (0 results)
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>[+0:12] DECISION: Use express-rate-limit middleware
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        Rejected: custom token bucket (complex), nginx-level (no per-route control)
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>        Rationale: Simplest approach for per-route configuration
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>[+0:45] Edit src/api/users.ts (+12 lines at L15)
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>[+1:02] Edit src/middleware/rateLimit.ts (new file, +34 lines)
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>[+1:15] Tests: 42/42 passing
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>[+1:20] CHECKPOINT: Implementation complete
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>[+1:22] Session sealed
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>Evidence: sha256:a1b2c3d4... (verified)
+</code></pre></div>
+<h3 id="flags_1">Flags<a class="headerlink" href="#flags_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>git witness replay &lt;session&gt;            # full narrative
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>git witness replay &lt;session&gt; --brief    # decisions + edits only
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>git witness replay &lt;session&gt; --json     # machine-readable timeline
+</code></pre></div>
+<hr />
+<h2 id="stats-design">Stats Design<a class="headerlink" href="#stats-design" title="Permanent link">&para;</a></h2>
+<h3 id="how-stats-works">How stats works<a class="headerlink" href="#how-stats-works" title="Permanent link">&para;</a></h3>
+<p><code>git witness stats</code> aggregates attribution data across all witnessed commits:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>$ git witness stats
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Lines of code attribution (current branch):
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  Agent-authored:  1,247 lines (34%)
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  Human-authored:  2,453 lines (66%)
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>By model:
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  claude-opus-4-6:   892 lines (72% of agent lines)
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  gpt-5.2:           355 lines (28% of agent lines)
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>Sessions: 12 total (8 sealed, 4 active)
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>Decisions recorded: 47
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>Files touched by agents: 23
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>$ git witness stats --author
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>  agent/claude-opus-4-6     892 lines    8 sessions    31 decisions
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>  agent/gpt-5.2             355 lines    4 sessions    16 decisions
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>  human                   2,453 lines    —
+</code></pre></div>
+<hr />
+<h2 id="git-ai-compatibility">Git AI Compatibility<a class="headerlink" href="#git-ai-compatibility" title="Permanent link">&para;</a></h2>
+<h3 id="why">Why<a class="headerlink" href="#why" title="Permanent link">&para;</a></h3>
+<p>Git AI (v3.0.0) is an emerging open standard for AI code attribution. Supporting it gives git-witness users interop with Git AI dashboards and tools, and gives Git AI users a migration path to richer evidence trails.</p>
+<h3 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h3>
+<p><code>git witness compat git-ai export</code> writes git notes in Git AI format:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a># For each witnessed commit, create a note at refs/notes/git-ai
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>git notes --ref=git-ai add -m &quot;git-ai-version: 3.0.0
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>thread-hash: &lt;session-id-hash&gt;
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>lines-added: 46
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>lines-removed: 3
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>agent: claude-code
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>model: claude-opus-4-6&quot; &lt;commit-sha&gt;
+</code></pre></div>
+<h3 id="import">Import<a class="headerlink" href="#import" title="Permanent link">&para;</a></h3>
+<p><code>git witness compat git-ai import</code> reads existing Git AI notes and creates minimal witness sessions from them (attribution only, no reasoning — since Git AI doesn't capture that).</p>
+<hr />
+<h2 id="verification-levels">Verification Levels<a class="headerlink" href="#verification-levels" title="Permanent link">&para;</a></h2>
+<h3 id="level-1-content-addressed-v010-implemented">Level 1: Content-Addressed (v0.1.0 — implemented)<a class="headerlink" href="#level-1-content-addressed-v010-implemented" title="Permanent link">&para;</a></h3>
+<p>Every evidence file is a git blob (content-addressed by SHA). The manifest lists the events hash. If anyone changes the events file, the hash won't match.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>$ git witness verify ses_xyz
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>PASS  ses_xyz
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  Level 1 (content-addressed): evidence hash matches
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  Hash: sha256:a1b2c3d4...
+</code></pre></div>
+<h3 id="level-2-signed-planned">Level 2: Signed (planned)<a class="headerlink" href="#level-2-signed-planned" title="Permanent link">&para;</a></h3>
+<p>The manifest is GPG/SSH signed by the agent's identity key. Proves the evidence was produced by the agent that claims it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>$ git witness verify ses_xyz
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>PASS  ses_xyz
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  Level 1 (content-addressed): evidence hash matches
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  Level 2 (signed): signature valid (key: agent@claude-code)
+</code></pre></div>
+<hr />
+<h2 id="push-semantics">Push Semantics<a class="headerlink" href="#push-semantics" title="Permanent link">&para;</a></h2>
+<p>Evidence refs do NOT push by default. Teams opt in.</p>
+<h3 id="opt-in-methods">Opt-in methods<a class="headerlink" href="#opt-in-methods" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># At init time</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>witness<span class="w"> </span>init<span class="w"> </span>--with-push
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Manual configuration</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>git<span class="w"> </span>config<span class="w"> </span>--local<span class="w"> </span>--add<span class="w"> </span>remote.origin.push<span class="w"> </span><span class="s2">&quot;+refs/agent-witnesses/*:refs/agent-witnesses/*&quot;</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Explicit push</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>git<span class="w"> </span>witness<span class="w"> </span>push
+</code></pre></div>
+<h3 id="why-opt-in">Why opt-in<a class="headerlink" href="#why-opt-in" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Teams choose their transparency level</li>
+<li>Avoids surprise storage costs on remotes</li>
+<li>Allows local-only use for personal projects</li>
+<li>Gradual adoption within organizations</li>
+</ul>
+<hr />
+<h2 id="competitive-positioning">Competitive Positioning<a class="headerlink" href="#competitive-positioning" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Entire CLI</th>
+<th>Git AI</th>
+<th>git-witness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"What happened?"</td>
+<td>Session checkpoints</td>
+<td>No</td>
+<td>Trace + Replay</td>
+</tr>
+<tr>
+<td>"Which lines?"</td>
+<td>No</td>
+<td>Git notes (commit-level)</td>
+<td>Hunk-level blame</td>
+</tr>
+<tr>
+<td>"Why this decision?"</td>
+<td>No</td>
+<td>No</td>
+<td>Decision events + alternatives</td>
+</tr>
+<tr>
+<td>Storage cost</td>
+<td>~1MB/turn</td>
+<td>&lt;1% repo</td>
+<td>&lt;1% (summarized)</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>None</td>
+<td>None</td>
+<td>SHA-256 + optional signing</td>
+</tr>
+<tr>
+<td>Policy integration</td>
+<td>None</td>
+<td>None</td>
+<td>AIW-compatible</td>
+</tr>
+<tr>
+<td>Git AI compat</td>
+<td>No</td>
+<td>Native</td>
+<td>Import/export</td>
+</tr>
+<tr>
+<td>Binary size</td>
+<td>15MB</td>
+<td>~5MB</td>
+<td>3.1MB</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="implementation-priority">Implementation Priority<a class="headerlink" href="#implementation-priority" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Effort</th>
+<th>Answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Hunk attribution in edit events</td>
+<td>Medium</td>
+<td>Blame foundation</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>blame</code> command</td>
+<td>Medium</td>
+<td>"Who wrote this line?"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Session summary at seal time</td>
+<td>Small</td>
+<td>"What happened?" (quick)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>replay</code> command</td>
+<td>Medium</td>
+<td>"What happened?" (detailed)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>stats</code> command</td>
+<td>Small</td>
+<td>All three (aggregate)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>log</code> command</td>
+<td>Small</td>
+<td>All three (inline)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Diff-inferred attribution fallback</td>
+<td>Medium</td>
+<td>Blame without adapters</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Git AI compat layer</td>
+<td>Medium</td>
+<td>Adoption bridge</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>audit</code> command</td>
+<td>Small</td>
+<td>Compliance</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>push</code> command</td>
+<td>Small</td>
+<td>Team sharing</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="change-log">Change Log<a class="headerlink" href="#change-log" title="Permanent link">&para;</a></h2>
+<h3 id="2026-02-17">2026-02-17<a class="headerlink" href="#2026-02-17" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Initial design document</li>
+<li>Unified three-question model (why + what + who)</li>
+<li>Event protocol v0.2.0 with hunk attribution</li>
+<li>Blame, replay, stats, log command designs</li>
+<li>Git AI compatibility layer design</li>
+<li>Competitive positioning vs Entire CLI and Git AI</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "search.suggest", "search.highlight", "navigation.footer"], "search": "../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c8b220af.min.js"></script>
+      
+    
+  </body>
+</html>
